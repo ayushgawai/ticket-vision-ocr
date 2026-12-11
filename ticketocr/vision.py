@@ -1,6 +1,7 @@
 """Image-side stages: decoding, barcode fast path, OpenCV preprocessing and Tesseract OCR."""
 import csv
 import io
+import os
 import shutil
 import subprocess
 
@@ -96,7 +97,8 @@ def ocr_lines(img):
     ok, png = cv2.imencode(".png", img)
     out = subprocess.run(
         ["tesseract", "stdin", "stdout", "--psm", "6", "-c", f"tessedit_char_whitelist={OCR_WHITELIST}", "tsv"],
-        input=png.tobytes(), capture_output=True, timeout=30, check=True,
+        input=png.tobytes(), capture_output=True, timeout=60, check=True,
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},  # one thread per process; the pipeline already runs several in parallel
     ).stdout.decode()
     lines = {}
     for row in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE):
