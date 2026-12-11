@@ -14,7 +14,7 @@ class ManifestTest(unittest.TestCase):
         for f in sorted(K8S.glob("*.yaml")):
             for d in yaml.safe_load_all(f.read_text()):
                 if d:
-                    cls.docs[(d["kind"], d["metadata"].get("name", f.stem))] = d
+                    cls.docs[(d["kind"], d.get("metadata", {}).get("name", f.stem))] = d
 
     def test_kustomization_lists_every_manifest(self):
         listed = set(self.docs[("Kustomization", "kustomization")]["resources"])

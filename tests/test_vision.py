@@ -55,7 +55,8 @@ class VisionTest(unittest.TestCase):
         glare = 150 * np.exp(-((xx - 320) ** 2 + (yy - 250) ** 2) / (2 * 120**2))
         glared = np.clip(gray * 0.6 + glare, 0, 255).astype(np.uint8)
         region = (slice(200, 300), slice(200, 440))
-        self.assertGreater(vision.reduce_glare(glared)[region].std(), glared[region].std())
+        corr = lambda a: np.corrcoef(a[region].ravel().astype(np.float64), gray[region].ravel())[0, 1]
+        self.assertGreater(corr(vision.reduce_glare(glared)), corr(glared))
 
     def test_load_image_rejects_garbage(self):
         self.assertIsNone(vision.load_image(b"definitely not a jpeg"))
