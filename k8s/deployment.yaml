@@ -1,0 +1,95 @@
+# Stable (champion) and canary (challenger) tracks of the same app, each behind its own Service.
+# The HTTPRoute in canary-route.yaml splits traffic between the two Services by weight.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-vision-stable
+  labels: {app: ticket-vision, track: stable}
+spec:
+  replicas: 2  # HPA owns this after the first apply
+  selector:
+    matchLabels: {app: ticket-vision, track: stable}
+  template:
+    metadata:
+      labels: {app: ticket-vision, track: stable}
+    spec:
+      containers:
+        - name: api
+          image: us-docker.pkg.dev/PROJECT_ID/ticket-vision/ticket-vision-ocr:1.0.0
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: MODEL_VERSION, value: "1.0.0"}
+            - {name: TICKET_VLM, value: mock}
+            - {name: MAX_CONCURRENCY, value: "4"}
+            - {name: REVIEW_THRESHOLD, value: "0.8"}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 15
+            failureThreshold: 4
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-vision-canary
+  labels: {app: ticket-vision, track: canary}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ticket-vision, track: canary}
+  template:
+    metadata:
+      labels: {app: ticket-vision, track: canary}
+    spec:
+      containers:
+        - name: api
+          image: us-docker.pkg.dev/PROJECT_ID/ticket-vision/ticket-vision-ocr:1.1.0
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: MODEL_VERSION, value: "1.1.0"}
+            - {name: TICKET_VLM, value: mock}
+            - {name: MAX_CONCURRENCY, value: "4"}
+            - {name: REVIEW_THRESHOLD, value: "0.8"}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 15
+            failureThreshold: 4
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-vision-stable
+spec:
+  selector: {app: ticket-vision, track: stable}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-vision-canary
+spec:
+  selector: {app: ticket-vision, track: canary}
+  ports: [{name: http, port: 80, targetPort: http}]

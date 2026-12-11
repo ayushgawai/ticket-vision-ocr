@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ticket-vision-ocr"
+version = "0.1.0"
+description = "Printed-ticket field extraction: barcode fast path, OpenCV preprocessing, OCR and a LoRA-tuned VLM"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python-headless>=4.8",
+    "zxing-cpp>=2.2",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "prometheus-client>=0.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "pyyaml>=6"]
+vlm = ["torch>=2.2", "transformers>=4.49", "accelerate>=0.30", "peft>=0.11", "pillow>=10"]
+train = ["torch>=2.2", "transformers>=4.49", "peft>=0.11", "optuna>=3.6", "pillow>=10"]
+
+[tool.setuptools]
+packages = ["ticketocr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

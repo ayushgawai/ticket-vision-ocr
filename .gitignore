@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+data/
+reports/*.json
+!reports/champion_*.json
+runs/
+adapters/
+optuna*.db
+.DS_Store

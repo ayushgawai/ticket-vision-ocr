@@ -1,0 +1,14 @@
+# Google Cloud Managed Service for Prometheus scrapes /metrics from both tracks; the `track`
+# label lets canary and stable be compared side by side (latency p95, review rate, errors).
+apiVersion: monitoring.googleapis.com/v1
+kind: PodMonitoring
+metadata:
+  name: ticket-vision
+spec:
+  selector:
+    matchLabels: {app: ticket-vision}
+  endpoints:
+    - {port: http, path: /metrics, interval: 15s}
+  targetLabels:
+    fromPod:
+      - {from: track}

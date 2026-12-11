@@ -1,0 +1,67 @@
+{
+  "mode": "simulate",
+  "seed": 7,
+  "variant": {
+    "repair": true,
+    "preprocess": true
+  },
+  "n": 400,
+  "path_counts": {
+    "barcode": 158,
+    "full": 242
+  },
+  "field_exact_match": {
+    "ticket_id": 0.875,
+    "game": 0.9975,
+    "draw_date": 0.925,
+    "numbers": 0.9,
+    "price": 0.95
+  },
+  "ticket_exact_match": 0.7275,
+  "full_path_field_exact_match": {
+    "ticket_id": 0.7934,
+    "game": 0.9959,
+    "draw_date": 0.876,
+    "numbers": 0.8347,
+    "price": 0.9174
+  },
+  "ece_full_path": 0.1062,
+  "mean_conf_full_path": 0.7916,
+  "routing": [
+    {
+      "threshold": 0.5,
+      "review_rate": 0.26,
+      "auto_accept_accuracy": 0.9493
+    },
+    {
+      "threshold": 0.6,
+      "review_rate": 0.3025,
+      "auto_accept_accuracy": 0.957
+    },
+    {
+      "threshold": 0.7,
+      "review_rate": 0.3425,
+      "auto_accept_accuracy": 0.962
+    },
+    {
+      "threshold": 0.8,
+      "review_rate": 0.3775,
+      "auto_accept_accuracy": 0.9719
+    },
+    {
+      "threshold": 0.9,
+      "review_rate": 0.51,
+      "auto_accept_accuracy": 0.9949
+    }
+  ],
+  "latency_ms": {
+    "barcode": {
+      "p50": 24.08,
+      "p95": 43.66
+    },
+    "full": {
+      "p50": 23.02,
+      "p95": 43.0
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# GKE Gateway API canary: weighted split between the stable and canary Services.
+# Promotion = edit the weights (90/10 -> 50/50 -> 0/100), then retag stable and drop the canary.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: ticket-vision
+spec:
+  gatewayClassName: gke-l7-regional-external-managed
+  listeners:
+    - {name: http, protocol: HTTP, port: 80}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ticket-vision
+spec:
+  parentRefs: [{name: ticket-vision}]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      backendRefs:
+        - {name: ticket-vision-stable, port: 80, weight: 90}
+        - {name: ticket-vision-canary, port: 80, weight: 10}
+# The load balancer probes "/" by default, which 404s here; point it at /healthz for both tracks.
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: ticket-vision-stable
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck: {requestPath: /healthz, port: 8080}
+  targetRef: {group: "", kind: Service, name: ticket-vision-stable}
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: ticket-vision-canary
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck: {requestPath: /healthz, port: 8080}
+  targetRef: {group: "", kind: Service, name: ticket-vision-canary}
